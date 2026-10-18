@@ -1,0 +1,273 @@
+/* Страница */
+.page {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 20px 56px;
+}
+
+.page--wide {
+  max-width: 1040px;
+}
+
+.btn--danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn--danger:not(:disabled):hover {
+  background: #b13030;
+}
+
+.icon-btn--danger {
+  border-color: transparent;
+  border-radius: 8px;
+  background: none;
+}
+
+.icon-btn--danger:hover {
+  background: #fdeeee;
+  color: var(--danger);
+}
+
+/* Файл */
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fafbfb;
+}
+
+.file-badge__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.file-badge__info {
+  min-width: 0;
+}
+
+.file-badge__name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.file-badge__meta {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* Чат */
+.chat {
+  flex: 1;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 20px 48px;
+}
+
+.chat__thread {
+  display: grid;
+  gap: 18px;
+}
+
+.chat__date {
+  justify-self: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.message {
+  display: grid;
+  gap: 6px;
+}
+
+.message--user {
+  justify-items: end;
+}
+
+.message--user .file-badge {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.message__status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  font-size: 11px;
+}
+
+.chat__empty {
+  padding-top: 80px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Вкладки админки */
+.segmented {
+  display: inline-flex;
+  justify-self: start;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.segmented__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.segmented__item.is-active {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.segmented__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 11px;
+}
+
+/* Таблица */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table__muted {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.table__file {
+  max-width: 320px;
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.table__actions {
+  width: 1%;
+  text-align: right;
+}
+
+.table__empty {
+  padding: 32px 16px !important;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+.role {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.role--admin {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+/* Диалог */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(17, 24, 39, 0.4);
+}
+
+.dialog {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 400px;
+  padding: 22px;
+}
+
+.dialog__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dialog__text {
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dialog__actions .btn {
+  height: 38px;
+}

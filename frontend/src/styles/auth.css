@@ -153,14 +153,6 @@
   margin-top: -6px;
 }
 
-.form__error {
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #fdeeee;
-  color: var(--danger);
-  font-size: 13px;
-}
-
 .form__note {
   display: flex;
   align-items: center;
@@ -168,22 +160,6 @@
   gap: 6px;
   color: var(--text-muted);
   font-size: 12px;
-}
-
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--text-faint);
-  font-size: 12px;
-}
-
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border);
 }
 
 .checkbox {

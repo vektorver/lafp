@@ -1,0 +1,8 @@
+import { request } from './client.js';
+
+export const adminApi = {
+  users: () => request('/admin/users'),
+  removeUser: (id) => request(`/admin/users/${id}`, { method: 'DELETE' }),
+  files: () => request('/admin/files'),
+  removeFile: (id) => request(`/admin/files/${id}`, { method: 'DELETE' }),
+};

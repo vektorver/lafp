@@ -107,7 +107,7 @@ a {
   width: 100%;
 }
 
-.btn--sm {
+.btn.btn--sm {
   height: 32px;
   padding: 0 12px;
   font-size: 13px;
@@ -198,4 +198,29 @@ a {
   background: none;
   color: var(--text-muted);
   transform: translateY(-50%);
+}
+
+/* Общие элементы */
+.form__error {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fdeeee;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
 }

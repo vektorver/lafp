@@ -1,15 +1,17 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
   CalendarClock,
   FileLock2,
   Info,
-  Paperclip,
   RefreshCw,
   TriangleAlert,
   Wallet,
 } from 'lucide-react';
-import Header from '../components/Header.jsx';
-import '../styles/home.css';
+import FileDrop from '../components/FileDrop.jsx';
+import Topbar from '../components/Topbar.jsx';
+import { useChats } from '../context/ChatsContext.jsx';
 
 const TOPICS = ['Агентский процент', 'Оспорить штраф клуба', 'Защитный период FIFA', 'Задержка зарплаты'];
 
@@ -27,10 +29,27 @@ const SECTIONS = [
 ];
 
 export default function HomePage() {
-  return (
-    <div className="home">
-      <Header />
+  const navigate = useNavigate();
+  const { upload: uploadChat } = useChats();
+  const [text, setText] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
+  async function upload(file) {
+    setUploading(true);
+    setUploadError('');
+    try {
+      const chat = await uploadChat(file);
+      navigate(`/chats/${chat.id}`);
+    } catch (err) {
+      setUploadError(err.message);
+      setUploading(false);
+    }
+  }
+
+  return (
+    <>
+      <Topbar />
       <main className="home__main">
         <section className="hero">
           <span className="hero__icon">
@@ -48,18 +67,25 @@ export default function HomePage() {
         </section>
 
         <section className="card composer">
+          <FileDrop onFile={upload} pending={uploading} error={uploadError} />
+
+          <div className="divider composer__divider">или</div>
+
           <textarea
             className="composer__input"
-            rows={3}
+            rows={2}
             placeholder="Вставьте текст контракта или задайте вопрос..."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
           />
           <div className="composer__bar">
-            <button type="button" className="btn btn--outline btn--sm">
-              <Paperclip size={14} />
-              Прикрепить файл
-            </button>
             <span className="composer__hint">PDF, DOCX до 25 МБ</span>
-            <button type="button" className="composer__send" aria-label="Отправить">
+            <button
+              type="button"
+              className="composer__send"
+              aria-label="Отправить"
+              disabled={!text.trim()}
+            >
               <ArrowUpRight size={18} />
             </button>
           </div>
@@ -104,6 +130,6 @@ export default function HomePage() {
           </div>
         </section>
       </main>
-    </div>
+    </>
   );
 }

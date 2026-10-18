@@ -4,6 +4,7 @@ import rateLimit from 'express-rate-limit';
 import * as users from '../services/users.js';
 import { signUserToken } from '../lib/token.js';
 import { HttpError } from '../lib/http-error.js';
+import { wrap } from '../lib/wrap.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -20,8 +21,6 @@ const limiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Слишком много попыток, попробуйте позже' },
 });
-
-const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
 
 function normalizeEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';

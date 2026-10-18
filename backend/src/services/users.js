@@ -1,7 +1,7 @@
 import { pgrst, PostgrestError } from '../lib/postgrest.js';
 import { HttpError } from '../lib/http-error.js';
 
-const PUBLIC_FIELDS = 'id,name,email,created_at';
+const PUBLIC_FIELDS = 'id,name,email,role,created_at';
 
 export async function findByEmail(email) {
   const rows = await pgrst(
@@ -17,12 +17,16 @@ export async function findById(id) {
   return rows[0] || null;
 }
 
-export async function create({ name, email, passwordHash }) {
+export function list() {
+  return pgrst(`/users?select=${PUBLIC_FIELDS}&order=created_at.desc`);
+}
+
+export async function create({ name, email, passwordHash, role }) {
   try {
     const rows = await pgrst(`/users?select=${PUBLIC_FIELDS}`, {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
-      body: { name, email, password_hash: passwordHash },
+      body: { name, email, password_hash: passwordHash, ...(role && { role }) },
     });
     return rows[0];
   } catch (err) {
@@ -31,6 +35,21 @@ export async function create({ name, email, passwordHash }) {
     }
     throw err;
   }
+}
+
+export async function setRole(id, role) {
+  await pgrst(`/users?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { role },
+  });
+}
+
+export async function remove(id) {
+  const rows = await pgrst(`/users?id=eq.${encodeURIComponent(id)}&select=id`, {
+    method: 'DELETE',
+    headers: { Prefer: 'return=representation' },
+  });
+  return rows.length > 0;
 }
 
 export function toPublic({ password_hash, ...user }) {
