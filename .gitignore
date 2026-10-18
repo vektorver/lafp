@@ -1,0 +1,8 @@
+start.sh
+.env
+node_modules/
+dist/
+*.log
+.DS_Store
+.idea/
+.vscode/
