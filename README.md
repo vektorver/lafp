@@ -10,6 +10,8 @@
 | `migrations/`        | Liquibase, схема БД; запускается до PostgREST    |
 | `postgrest`          | PostgREST поверх схемы `api`                     |
 | `storage`            | MinIO, хранилище загруженных файлов              |
+| `queue`              | RabbitMQ, очередь задач анализа                  |
+| `analyzer/`          | Анализ документов через OpenAI API               |
 | `backend/`           | Node.js / Express, API для фронтенда             |
 | `frontend/`          | React + Vite, раздаётся через nginx              |
 
@@ -31,6 +33,18 @@ cp start.example.sh start.sh   # заполнить секреты
 ./start.sh logs -f backend
 ./start.sh down -v   # удалить контейнеры, БД и файлы
 ```
+
+## Анализ документов
+
+1. Backend сохраняет файл в MinIO, создаёт запись в `api.analyses` и публикует задачу в очередь `analysis.requests`.
+2. `analyzer` извлекает текст (DOCX — mammoth, PDF — pdf.js; PDF без текстового слоя отправляется файлом) и запрашивает у модели структурированный разбор по JSON-схеме.
+3. Результат сохраняется в `api.analyses.result`, фронтенд опрашивает чат, пока анализ выполняется.
+
+Временные ошибки API повторяются через очередь `analysis.requests.retry` (до `ANALYSIS_MAX_ATTEMPTS`, по умолчанию 3). Неудавшийся анализ можно перезапустить из чата.
+
+Настройки в `start.sh`: `OPENAI_API_KEY` (обязательно), `OPENAI_MODEL`, `OPENAI_BASE_URL` (для прокси-совместимого API).
+
+Для каждого анализа сохраняются токены (входные, из кэша, выходные) и стоимость по тарифу модели на момент анализа. Тарифы — в `analyzer/src/pricing.js`, переопределяются через `OPENAI_PRICE_INPUT` / `OPENAI_PRICE_CACHED` / `OPENAI_PRICE_OUTPUT`. Сводка — во вкладке «Расход» админ-панели.
 
 ## Миграции
 
@@ -57,8 +71,10 @@ Changelog лежит в `migrations/changelog`. Новые изменения д
 | POST   | `/api/chats`           | Загрузка файла, создаёт чат (multipart, поле `file`) |
 | GET    | `/api/chats/:id`       | Чат                                                  |
 | DELETE | `/api/chats/:id`       | Удаление чата и файла                                |
+| POST   | `/api/chats/:id/analyses/:analysisId/retry` | Повтор неудавшегося анализа    |
 | GET    | `/api/admin/users`     | Пользователи (admin)                                 |
 | DELETE | `/api/admin/users/:id` | Удаление пользователя с чатами и файлами (admin)     |
 | GET    | `/api/admin/files`     | Загруженные файлы (admin)                            |
+| GET    | `/api/admin/usage`     | Расход токенов: `from`, `to` (ISO), `tz` (admin)     |
 | DELETE | `/api/admin/files/:id` | Удаление файла (admin)                               |
 | GET    | `/api/health`          | Проверка                                             |

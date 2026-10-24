@@ -1,0 +1,21 @@
+{
+  "name": "lafp-analyzer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "amqplib": "^2.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "mammoth": "^1.13.0",
+    "minio": "^8.0.7",
+    "openai": "^7.32.0",
+    "unpdf": "^1.8.1"
+  }
+}

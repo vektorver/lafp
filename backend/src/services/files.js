@@ -13,7 +13,10 @@ export async function create(data) {
 }
 
 export function listAll() {
-  return pgrst(`/files?select=${FIELDS},user:users(id,name,email)&order=created_at.desc`);
+  return pgrst(
+    `/files?select=${FIELDS},user:users(id,name,email),` +
+      'analysis:analyses(status,input_tokens,output_tokens,cost_usd)&order=created_at.desc',
+  );
 }
 
 export async function storageKeys(filter) {

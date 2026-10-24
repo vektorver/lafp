@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2, Trash2 } from 'lucide-react';
 import { chatsApi } from '../api/chats.js';
 import { useChats } from '../context/ChatsContext.jsx';
+import AnalysisCard from '../components/AnalysisCard.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import FileBadge from '../components/FileBadge.jsx';
 import Topbar from '../components/Topbar.jsx';
 import { formatDateTime } from '../utils/format.js';
+
+const POLL_INTERVAL = 3000;
 
 export default function ChatPage() {
   const { id } = useParams();
@@ -24,6 +27,25 @@ export default function ChatPage() {
       .then(({ chat }) => setChat(chat))
       .catch((err) => setError(err.message));
   }, [id]);
+
+  const inProgress = chat?.analyses.some((a) => a.status === 'pending' || a.status === 'processing');
+
+  // Опрос статуса, пока анализ выполняется
+  useEffect(() => {
+    if (!inProgress) return;
+    const timer = setInterval(() => {
+      chatsApi
+        .get(id)
+        .then(({ chat }) => setChat(chat))
+        .catch(() => {});
+    }, POLL_INTERVAL);
+    return () => clearInterval(timer);
+  }, [id, inProgress]);
+
+  async function retryAnalysis(analysisId) {
+    const { chat } = await chatsApi.retryAnalysis(id, analysisId);
+    setChat(chat);
+  }
 
   async function confirmRemove() {
     await remove(id);
@@ -53,15 +75,21 @@ export default function ChatPage() {
           <div className="chat__thread">
             <div className="chat__date">{formatDateTime(chat.created_at)}</div>
             {chat.files.length > 0 ? (
-              chat.files.map((file) => (
-                <div key={file.id} className="message message--user">
-                  <FileBadge file={file} />
-                  <div className="message__status">
-                    <CheckCircle2 size={13} />
-                    Файл загружен
-                  </div>
-                </div>
-              ))
+              chat.files.map((file) => {
+                const analysis = chat.analyses.find((a) => a.file_id === file.id);
+                return (
+                  <Fragment key={file.id}>
+                    <div className="message message--user">
+                      <FileBadge file={file} />
+                      <div className="message__status">
+                        <CheckCircle2 size={13} />
+                        Файл загружен
+                      </div>
+                    </div>
+                    {analysis && <AnalysisCard analysis={analysis} onRetry={retryAnalysis} />}
+                  </Fragment>
+                );
+              })
             ) : (
               <div className="chat__empty">Файл был удалён администратором</div>
             )}

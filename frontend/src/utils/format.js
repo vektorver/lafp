@@ -33,3 +33,21 @@ export function validateFile(file) {
   if (file.size > MAX_FILE_SIZE) return 'Файл больше 25 МБ';
   return '';
 }
+
+const integer = new Intl.NumberFormat('ru-RU');
+
+export function formatNumber(value) {
+  return integer.format(value ?? 0);
+}
+
+// Мелкие суммы показываются с точностью до сотых цента
+export function formatUsd(value) {
+  if (value === null || value === undefined) return '—';
+  const amount = Number(value);
+  return new Intl.NumberFormat('ru-RU', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: amount > 0 && amount < 1 ? 4 : 2,
+  }).format(amount);
+}

@@ -8,6 +8,12 @@ databaseChangeLog:
   - include:
       file: changes/003-chats-files.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/004-analyses.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/005-usage.sql
+      relativeToChangelogFile: true
 
   # Выполняются при каждом запуске
   - include:

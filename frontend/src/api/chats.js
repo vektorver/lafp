@@ -4,6 +4,8 @@ export const chatsApi = {
   list: () => request('/chats'),
   get: (id) => request(`/chats/${id}`),
   remove: (id) => request(`/chats/${id}`, { method: 'DELETE' }),
+  retryAnalysis: (chatId, analysisId) =>
+    request(`/chats/${chatId}/analyses/${analysisId}/retry`, { method: 'POST' }),
   upload: (file) => {
     const body = new FormData();
     body.append('file', file);

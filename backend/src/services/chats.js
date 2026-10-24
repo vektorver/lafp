@@ -2,11 +2,15 @@ import { pgrst } from '../lib/postgrest.js';
 import { storage } from '../lib/storage.js';
 import * as files from './files.js';
 
-const SELECT = 'id,title,created_at,files(id,original_name,mime_type,size,created_at)';
+const FILE_FIELDS = 'id,original_name,mime_type,size,created_at';
+const LIST_SELECT = `id,title,created_at,files(${FILE_FIELDS}),analyses(id,status)`;
+const SELECT =
+  `id,title,created_at,files(${FILE_FIELDS}),` +
+  'analyses(id,file_id,status,result,error,created_at,completed_at)';
 
 export function listByUser(userId) {
   return pgrst(
-    `/chats?user_id=eq.${encodeURIComponent(userId)}&select=${SELECT}&order=created_at.desc`,
+    `/chats?user_id=eq.${encodeURIComponent(userId)}&select=${LIST_SELECT}&order=created_at.desc`,
   );
 }
 

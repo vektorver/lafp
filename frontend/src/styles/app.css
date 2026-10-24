@@ -271,3 +271,294 @@
 .dialog__actions .btn {
   height: 38px;
 }
+
+/* Ответ с анализом */
+.message--assistant {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 10px;
+}
+
+.message__avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--green);
+  color: #fff;
+}
+
+.analysis {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: 18px 20px;
+}
+
+.analysis__progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.analysis__progress-title {
+  font-weight: 600;
+}
+
+.analysis__progress-text {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.spinner {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--green-soft);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.analysis__failed {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.analysis__failed-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--danger);
+}
+
+.analysis__section {
+  display: grid;
+  gap: 8px;
+}
+
+.analysis__heading {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.analysis__summary {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.analysis__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: #fafbfb;
+  border: 1px solid var(--border);
+}
+
+.analysis__fact {
+  display: grid;
+  gap: 2px;
+  font-weight: 500;
+}
+
+.analysis__fact-label {
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.analysis__fact-note {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.analysis__points,
+.analysis__risks,
+.analysis__questions {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analysis__points li {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.analysis__points li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.analysis__point-title {
+  font-weight: 600;
+}
+
+.risk {
+  padding: 10px 12px;
+  border-left: 3px solid;
+  border-radius: 0 8px 8px 0;
+}
+
+.risk--high {
+  border-color: var(--danger);
+  background: #fdf1f1;
+}
+
+.risk--medium {
+  border-color: #d98a1f;
+  background: #fdf6ec;
+}
+
+.risk--low {
+  border-color: #9aa3ad;
+  background: #f5f6f7;
+}
+
+.risk__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.risk__title {
+  font-weight: 600;
+}
+
+.risk__level {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.risk--high .risk__level {
+  color: var(--danger);
+}
+
+.risk--medium .risk__level {
+  color: #a8650c;
+}
+
+.risk--low .risk__level {
+  color: var(--text-muted);
+}
+
+.risk__text {
+  margin-top: 2px;
+  color: var(--text);
+}
+
+.analysis__questions li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.analysis__questions li::before {
+  content: '?';
+  position: absolute;
+  left: 0;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.analysis__disclaimer {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .analysis {
+    padding: 14px;
+  }
+
+  .analysis__points li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* Расход */
+.usage {
+  display: grid;
+  gap: 16px;
+}
+
+.usage__periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip.is-active {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.usage__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+}
+
+.stat__label {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.stat__value {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__hint {
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.usage__section {
+  display: grid;
+  gap: 8px;
+}
+
+.usage__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.table__num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

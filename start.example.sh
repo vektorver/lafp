@@ -17,6 +17,20 @@ export MINIO_ROOT_PASSWORD=
 export MINIO_CONSOLE_PORT=9001
 export S3_BUCKET=uploads
 
+# RabbitMQ
+export RABBITMQ_USER=
+export RABBITMQ_PASSWORD=
+
+# OpenAI: ключ обязателен для анализа документов
+export OPENAI_API_KEY=
+export OPENAI_MODEL=gpt-5.4-mini
+# Необязательно: прокси-совместимый адрес API
+export OPENAI_BASE_URL=
+# Необязательно: цены модели, USD за 1 млн токенов (иначе из таблицы в analyzer/src/pricing.js)
+export OPENAI_PRICE_INPUT=
+export OPENAI_PRICE_CACHED=
+export OPENAI_PRICE_OUTPUT=
+
 # Администратор создаётся при старте backend
 export ADMIN_EMAIL=
 export ADMIN_PASSWORD=

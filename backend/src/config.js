@@ -18,6 +18,8 @@ export const config = {
     secretKey: required('S3_SECRET_KEY'),
     bucket: process.env.S3_BUCKET || 'uploads',
   },
+  amqpUrl: required('AMQP_URL'),
+  analysisQueue: process.env.ANALYSIS_QUEUE || 'analysis.requests',
   admin: {
     email: process.env.ADMIN_EMAIL?.trim().toLowerCase() || '',
     password: process.env.ADMIN_PASSWORD || '',
