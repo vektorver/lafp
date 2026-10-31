@@ -1,0 +1,75 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Деплои выполняются по очереди, без отмены текущего
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+      SSH_USER: ${{ secrets.DEPLOY_USER }}
+      SSH_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+      DIR: ${{ secrets.DEPLOY_PATH || '/opt/lafp' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONFIG
+          Host server
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+          CONFIG
+
+      - name: Upload code
+        run: |
+          ssh server "mkdir -p '$DIR'"
+          rsync -az --delete \
+            --exclude '.git/' --exclude 'node_modules/' --exclude 'dist/' \
+            --exclude 'start.sh' \
+            ./ "server:$DIR/"
+
+      - name: Upload secrets
+        env:
+          START_SH: ${{ secrets.START_SH }}
+        run: |
+          test -n "$START_SH" || { echo "START_SH secret is empty"; exit 1; }
+          printf '%s\n' "$START_SH" | ssh server "umask 077 && cat > '$DIR/start.sh' && chmod 700 '$DIR/start.sh'"
+
+      - name: Build and restart
+        run: ssh server "cd '$DIR' && ./start.sh && docker image prune -f >/dev/null"
+
+      - name: Health check
+        run: |
+          ssh server "cd '$DIR' && sh -s" <<'SCRIPT'
+          port=$(sed -n 's/^export APP_PORT=//p' start.sh)
+          for i in $(seq 1 30); do
+            curl -fsS "http://localhost:${port:-8080}/api/health" && exit 0
+            sleep 2
+          done
+          ./start.sh ps
+          ./start.sh logs --tail 50 backend analyzer
+          exit 1
+          SCRIPT
