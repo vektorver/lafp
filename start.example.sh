@@ -21,15 +21,9 @@ export S3_BUCKET=uploads
 export RABBITMQ_USER=
 export RABBITMQ_PASSWORD=
 
-# OpenAI: ключ обязателен для анализа документов
-export OPENAI_API_KEY=
-export OPENAI_MODEL=gpt-5.4-mini
-# Необязательно: прокси-совместимый адрес API
-export OPENAI_BASE_URL=
-# Необязательно: цены модели, USD за 1 млн токенов (иначе из таблицы в analyzer/src/pricing.js)
-export OPENAI_PRICE_INPUT=
-export OPENAI_PRICE_CACHED=
-export OPENAI_PRICE_OUTPUT=
+# Cloud.ru Foundation Models: ключ обязателен для анализа документов
+export LLM_API_KEY=
+export LLM_MODEL=deepseek-ai/DeepSeek-V4-Pro
 
 # Администратор создаётся при старте backend
 export ADMIN_EMAIL=

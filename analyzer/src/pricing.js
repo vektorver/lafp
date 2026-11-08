@@ -1,35 +1,39 @@
-// Цены OpenAI, USD за 1 млн токенов (стандартный тариф, контекст до 272K)
-const PRICES = {
-  'gpt-5.4-nano': { input: 0.2, cached: 0.02, output: 1.25 },
-  'gpt-5.4-mini': { input: 0.75, cached: 0.075, output: 4.5 },
-  'gpt-5.4': { input: 2.5, cached: 0.25, output: 15 },
-  'gpt-5.5': { input: 5, cached: 0.5, output: 30 },
-};
+import { config } from './config.js';
 
-// Переопределение цен для текущей модели из окружения
-function envPrice() {
-  const { OPENAI_PRICE_INPUT: input, OPENAI_PRICE_CACHED: cached, OPENAI_PRICE_OUTPUT: output } = process.env;
-  if (!input || !output) return null;
-  return { input: Number(input), cached: Number(cached || input), output: Number(output) };
+const CACHE_TTL = 60 * 60 * 1000;
+let cached = { price: null, at: 0 };
+
+// Цены модели из каталога Cloud.ru, рублей за 1 млн токенов
+async function fetchPrice() {
+  const res = await fetch(`${config.llm.baseURL}/models`, { signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`models ${res.status}`);
+  const { data } = await res.json();
+  const meta = data.find((m) => m.id === config.llm.model)?.metadata;
+  if (typeof meta?.prompt_tokens_cost !== 'number' || typeof meta?.generated_tokens_cost !== 'number') {
+    throw new Error(`no price for ${config.llm.model}`);
+  }
+  return { input: meta.prompt_tokens_cost, output: meta.generated_tokens_cost };
 }
 
-// Ответ содержит снимок модели с датой: gpt-5.4-mini-2026-03-17
-function priceFor(model) {
-  const key = Object.keys(PRICES)
-    .filter((name) => model === name || model.startsWith(`${name}-`))
-    .sort((a, b) => b.length - a.length)[0];
-  return key ? PRICES[key] : null;
+async function getPrice() {
+  if (cached.price && Date.now() - cached.at < CACHE_TTL) return cached.price;
+  try {
+    cached = { price: await fetchPrice(), at: Date.now() };
+  } catch (err) {
+    console.error('price lookup failed:', err.message);
+  }
+  return cached.price;
 }
 
-export function usageCost(model, usage) {
-  const input = usage?.input_tokens ?? 0;
-  const cached = usage?.input_tokens_details?.cached_tokens ?? 0;
-  const output = usage?.output_tokens ?? 0;
-  const price = envPrice() || priceFor(model);
+export async function usageCost(usage) {
+  const input = usage?.prompt_tokens ?? 0;
+  const output = usage?.completion_tokens ?? 0;
+  const price = await getPrice();
 
-  const cost = price
-    ? ((input - cached) * price.input + cached * price.cached + output * price.output) / 1e6
-    : null;
-
-  return { input_tokens: input, cached_tokens: cached, output_tokens: output, cost_usd: cost };
+  return {
+    input_tokens: input,
+    cached_tokens: usage?.prompt_tokens_details?.cached_tokens ?? 0,
+    output_tokens: output,
+    cost_rub: price ? (input * price.input + output * price.output) / 1e6 : null,
+  };
 }

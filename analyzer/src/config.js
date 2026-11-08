@@ -19,10 +19,11 @@ export const config = {
     secretKey: required('S3_SECRET_KEY'),
     bucket: process.env.S3_BUCKET || 'uploads',
   },
-  openai: {
-    apiKey: process.env.OPENAI_API_KEY || '',
-    baseURL: process.env.OPENAI_BASE_URL || undefined,
-    model: process.env.OPENAI_MODEL || 'gpt-5.4-mini',
-    timeoutMs: Number(process.env.OPENAI_TIMEOUT_MS) || 180000,
+  llm: {
+    apiKey: process.env.LLM_API_KEY || '',
+    baseURL: process.env.LLM_BASE_URL || 'https://foundation-models.api.cloud.ru/v1',
+    model: process.env.LLM_MODEL || 'deepseek-ai/DeepSeek-V4-Pro',
+    maxTokens: Number(process.env.LLM_MAX_TOKENS) || 16000,
+    timeoutMs: Number(process.env.LLM_TIMEOUT_MS) || 300000,
   },
 };

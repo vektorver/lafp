@@ -40,14 +40,13 @@ export function formatNumber(value) {
   return integer.format(value ?? 0);
 }
 
-// Мелкие суммы показываются с точностью до сотых цента
-export function formatUsd(value) {
+export function formatRub(value) {
   if (value === null || value === undefined) return '—';
   const amount = Number(value);
   return new Intl.NumberFormat('ru-RU', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'RUB',
     minimumFractionDigits: 2,
-    maximumFractionDigits: amount > 0 && amount < 1 ? 4 : 2,
+    maximumFractionDigits: 2,
   }).format(amount);
 }

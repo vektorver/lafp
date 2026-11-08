@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Topbar from '../components/Topbar.jsx';
 import UsagePanel from '../components/UsagePanel.jsx';
-import { formatDateTime, formatNumber, formatSize, formatUsd } from '../utils/format.js';
+import { formatDateTime, formatNumber, formatSize, formatRub } from '../utils/format.js';
 
 const TABS = [
   { key: 'users', label: 'Пользователи' },
@@ -22,7 +22,7 @@ function AnalysisUsage({ analysis }) {
   if (analysis.input_tokens === null) return <span className="table__muted">нет данных</span>;
   return (
     <>
-      <div>{formatUsd(analysis.cost_usd)}</div>
+      <div>{formatRub(analysis.cost_rub)}</div>
       <div className="table__muted">
         {formatNumber((analysis.input_tokens ?? 0) + (analysis.output_tokens ?? 0))} токенов
       </div>

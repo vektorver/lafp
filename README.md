@@ -11,7 +11,7 @@
 | `postgrest`          | PostgREST поверх схемы `api`                     |
 | `storage`            | MinIO, хранилище загруженных файлов              |
 | `queue`              | RabbitMQ, очередь задач анализа                  |
-| `analyzer/`          | Анализ документов через OpenAI API               |
+| `analyzer/`          | Анализ документов через Cloud.ru API             |
 | `backend/`           | Node.js / Express, API для фронтенда             |
 | `frontend/`          | React + Vite, раздаётся через nginx              |
 
@@ -37,14 +37,14 @@ cp start.example.sh start.sh   # заполнить секреты
 ## Анализ документов
 
 1. Backend сохраняет файл в MinIO, создаёт запись в `api.analyses` и публикует задачу в очередь `analysis.requests`.
-2. `analyzer` извлекает текст (DOCX — mammoth, PDF — pdf.js; PDF без текстового слоя отправляется файлом) и запрашивает у модели структурированный разбор по JSON-схеме.
+2. `analyzer` извлекает текст (DOCX — mammoth, PDF — pdf.js) и запрашивает у модели Cloud.ru Foundation Models структурированный разбор по JSON-схеме. PDF без текстового слоя (сканы) не обрабатываются: API принимает только текст.
 3. Результат сохраняется в `api.analyses.result`, фронтенд опрашивает чат, пока анализ выполняется.
 
 Временные ошибки API повторяются через очередь `analysis.requests.retry` (до `ANALYSIS_MAX_ATTEMPTS`, по умолчанию 3). Неудавшийся анализ можно перезапустить из чата.
 
-Настройки в `start.sh`: `OPENAI_API_KEY` (обязательно), `OPENAI_MODEL`, `OPENAI_BASE_URL` (для прокси-совместимого API).
+Настройки в `start.sh`: `LLM_API_KEY` (обязательно; сервисный аккаунт Cloud.ru → API-ключ), `LLM_MODEL`. Необязательно: `LLM_BASE_URL`, в docker-compose не пробрасываются `LLM_MAX_TOKENS`, `LLM_TIMEOUT_MS` (значения по умолчанию в `analyzer/src/config.js`). Доступные модели: `GET https://foundation-models.api.cloud.ru/v1/models`.
 
-Для каждого анализа сохраняются токены (входные, из кэша, выходные) и стоимость по тарифу модели на момент анализа. Тарифы — в `analyzer/src/pricing.js`, переопределяются через `OPENAI_PRICE_INPUT` / `OPENAI_PRICE_CACHED` / `OPENAI_PRICE_OUTPUT`. Сводка — во вкладке «Расход» админ-панели.
+Для каждого анализа сохраняются токены и стоимость в рублях. Цена берётся из каталога моделей Cloud.ru (`/v1/models`) на момент анализа. Сводка — во вкладке «Расход» админ-панели.
 
 ## Деплой
 

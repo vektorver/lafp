@@ -3,7 +3,7 @@ import { config } from './config.js';
 import * as analyses from './analyses.js';
 import { getObject } from './lib/storage.js';
 import { publishDelayed } from './lib/queue.js';
-import { extractContent, UnreadableDocumentError } from './extract.js';
+import { extractContent, ScannedDocumentError, UnreadableDocumentError } from './extract.js';
 import { analyzeContract, NotConfiguredError } from './llm.js';
 import { usageCost } from './pricing.js';
 
@@ -12,6 +12,9 @@ function classify(err) {
   if (err instanceof NotConfiguredError) {
     return { message: 'Анализ временно недоступен: не настроен доступ к модели', transient: false };
   }
+  if (err instanceof ScannedDocumentError) {
+    return { message: 'В PDF нет текста (похоже на скан). Загрузите документ с текстовым слоем', transient: false };
+  }
   if (err instanceof UnreadableDocumentError) {
     return { message: 'Не удалось прочитать текст документа', transient: false };
   }
@@ -19,7 +22,7 @@ function classify(err) {
     return { message: 'Сервис анализа недоступен, попробуйте позже', transient: true };
   }
   if (err instanceof OpenAI.APIError) {
-    if (err.code === 'insufficient_quota') {
+    if (err.status === 402) {
       return { message: 'Анализ временно недоступен: исчерпан лимит запросов', transient: false };
     }
     if (err.status === 401 || err.status === 403) {
@@ -47,12 +50,13 @@ export async function handle({ analysisId }, headers) {
     const { original_name: name, mime_type: mime, storage_key: key } = analysis.file;
     const content = await extractContent(await getObject(key), mime);
     const { result, model, usage } = await analyzeContract(content, name);
+    const cost = await usageCost(usage);
 
     await analyses.update(analysisId, {
       status: 'done',
       result,
       model,
-      ...usageCost(model, usage),
+      ...cost,
       completed_at: new Date().toISOString(),
     });
     console.log(`analysis ${analysisId} done`);

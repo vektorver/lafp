@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { adminApi } from '../api/admin.js';
-import { formatNumber, formatUsd } from '../utils/format.js';
+import { formatNumber, formatRub } from '../utils/format.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -70,7 +70,7 @@ export default function UsagePanel() {
       {s && (
         <>
           <div className="usage__stats">
-            <Tile label="Стоимость" value={formatUsd(s.cost_usd)} hint="по ценам OpenAI" />
+            <Tile label="Стоимость" value={formatRub(s.cost_rub)} hint="по ценам Cloud.ru" />
             <Tile label="Анализов" value={formatNumber(s.analyses)} />
             <Tile
               label="Входные токены"
@@ -103,7 +103,7 @@ export default function UsagePanel() {
                       <td className="table__num">{formatNumber(u.analyses)}</td>
                       <td className="table__num">{formatNumber(u.input_tokens)}</td>
                       <td className="table__num">{formatNumber(u.output_tokens)}</td>
-                      <td className="table__num">{formatUsd(u.cost_usd)}</td>
+                      <td className="table__num">{formatRub(u.cost_rub)}</td>
                     </tr>
                   ))}
                   {data.byUser.length === 0 && (
@@ -136,7 +136,7 @@ export default function UsagePanel() {
                       <td className="table__num">{formatNumber(d.analyses)}</td>
                       <td className="table__num">{formatNumber(d.input_tokens)}</td>
                       <td className="table__num">{formatNumber(d.output_tokens)}</td>
-                      <td className="table__num">{formatUsd(d.cost_usd)}</td>
+                      <td className="table__num">{formatRub(d.cost_rub)}</td>
                     </tr>
                   ))}
                   {data.byDay.length === 0 && (
