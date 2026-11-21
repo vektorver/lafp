@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as users from '../services/users.js';
 import * as files from '../services/files.js';
 import * as usage from '../services/usage.js';
+import * as tariffs from '../services/tariffs.js';
 import { storage } from '../lib/storage.js';
 import { HttpError } from '../lib/http-error.js';
 import { wrap } from '../lib/wrap.js';
@@ -60,6 +61,30 @@ router.get('/usage', wrap(async (req, res) => {
 
 router.delete('/files/:id', wrap(async (req, res) => {
   if (!(await files.remove(req.params.id))) throw new HttpError(404, 'Файл не найден');
+  res.status(204).end();
+}));
+
+router.get('/pipelines', wrap(async (req, res) => {
+  res.json({ pipelines: await tariffs.listPipelines() });
+}));
+
+router.get('/tariffs', wrap(async (req, res) => {
+  res.json({ tariffs: await tariffs.list() });
+}));
+
+router.post('/tariffs', wrap(async (req, res) => {
+  res.status(201).json({ tariff: await tariffs.create(tariffs.parse(req.body)) });
+}));
+
+router.put('/tariffs/:id', wrap(async (req, res) => {
+  const tariff = await tariffs.update(req.params.id, tariffs.parse(req.body));
+  if (!tariff) throw new HttpError(404, 'Тариф не найден');
+  res.json({ tariff });
+}));
+
+// Выполненные анализы сохраняют название и цену тарифа
+router.delete('/tariffs/:id', wrap(async (req, res) => {
+  if (!(await tariffs.remove(req.params.id))) throw new HttpError(404, 'Тариф не найден');
   res.status(204).end();
 }));
 

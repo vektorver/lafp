@@ -15,7 +15,7 @@ export async function create(data) {
 export function listAll() {
   return pgrst(
     `/files?select=${FIELDS},user:users(id,name,email),` +
-      'analysis:analyses(status,input_tokens,output_tokens,cost_rub)&order=created_at.desc',
+      'analysis:analyses(status,tariff_title,price_rub,input_tokens,output_tokens,cost_rub)&order=created_at.desc',
   );
 }
 

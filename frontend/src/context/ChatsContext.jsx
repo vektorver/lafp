@@ -21,8 +21,8 @@ export function ChatsProvider({ children }) {
     reload();
   }, [reload]);
 
-  const upload = useCallback(async (file) => {
-    const { chat } = await chatsApi.upload(file);
+  const upload = useCallback(async (file, tariffId) => {
+    const { chat } = await chatsApi.upload(file, tariffId);
     setChats((list) => [chat, ...list]);
     return chat;
   }, []);

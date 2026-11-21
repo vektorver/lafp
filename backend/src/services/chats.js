@@ -6,7 +6,7 @@ const FILE_FIELDS = 'id,original_name,mime_type,size,created_at';
 const LIST_SELECT = `id,title,created_at,files(${FILE_FIELDS}),analyses(id,status)`;
 const SELECT =
   `id,title,created_at,files(${FILE_FIELDS}),` +
-  'analyses(id,file_id,status,result,error,created_at,completed_at)';
+  'analyses(id,file_id,status,result,error,tariff_title,price_rub,created_at,completed_at)';
 
 export function listByUser(userId) {
   return pgrst(

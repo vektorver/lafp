@@ -1,11 +1,18 @@
 import { pgrst } from '../lib/postgrest.js';
 import { publishAnalysis } from '../lib/queue.js';
 
-export async function create({ chatId, fileId }) {
+export async function create({ chatId, fileId, tariff }) {
   const rows = await pgrst('/analyses?select=id', {
     method: 'POST',
     headers: { Prefer: 'return=representation' },
-    body: { chat_id: chatId, file_id: fileId },
+    body: {
+      chat_id: chatId,
+      file_id: fileId,
+      tariff_id: tariff.id,
+      pipeline: tariff.pipeline,
+      tariff_title: tariff.title,
+      price_rub: tariff.price_rub,
+    },
   });
   return rows[0];
 }

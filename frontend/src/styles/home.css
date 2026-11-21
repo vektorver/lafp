@@ -158,6 +158,13 @@
   font-size: 11px;
 }
 
+.drop__file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
 .drop__error {
   margin-top: 12px;
 }
@@ -187,6 +194,15 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: #fafbfb;
+}
+
+.plan.is-selected {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.plan__btn {
+  min-width: 104px;
 }
 
 .plan__info {
@@ -221,6 +237,12 @@
   color: var(--green);
   font-size: 9px;
   font-weight: 600;
+}
+
+.pricing__empty {
+  padding: 8px 4px;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
 .pricing__note {

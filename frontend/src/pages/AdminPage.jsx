@@ -5,11 +5,13 @@ import { useAuth } from '../context/AuthContext.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Topbar from '../components/Topbar.jsx';
 import UsagePanel from '../components/UsagePanel.jsx';
-import { formatDateTime, formatNumber, formatSize, formatRub } from '../utils/format.js';
+import TariffsPanel from '../components/TariffsPanel.jsx';
+import { formatDateTime, formatNumber, formatPrice, formatSize, formatRub } from '../utils/format.js';
 
 const TABS = [
   { key: 'users', label: 'Пользователи' },
   { key: 'files', label: 'Файлы' },
+  { key: 'tariffs', label: 'Тарифы' },
   { key: 'usage', label: 'Расход' },
 ];
 
@@ -96,8 +98,9 @@ export default function AdminPage() {
         {error && <div className="form__error">{error}</div>}
 
         {tab === 'usage' && <UsagePanel />}
+        {tab === 'tariffs' && <TariffsPanel />}
 
-        {tab !== 'usage' && (
+        {(tab === 'users' || tab === 'files') && (
           <div className="card table-wrap">
             {tab === 'users' ? (
               <table className="table">
@@ -150,6 +153,7 @@ export default function AdminPage() {
                     <th>Размер</th>
                     <th>Автор</th>
                     <th>Загружен</th>
+                    <th>Тариф</th>
                     <th>Анализ</th>
                     <th aria-label="Действия" />
                   </tr>
@@ -164,6 +168,16 @@ export default function AdminPage() {
                         <div className="table__muted">{f.user.email}</div>
                       </td>
                       <td className="table__muted">{formatDateTime(f.created_at)}</td>
+                      <td>
+                        {f.analysis?.tariff_title ? (
+                          <>
+                            <div>{f.analysis.tariff_title}</div>
+                            <div className="table__muted">{formatPrice(f.analysis.price_rub)}</div>
+                          </>
+                        ) : (
+                          <span className="table__muted">—</span>
+                        )}
+                      </td>
                       <td><AnalysisUsage analysis={f.analysis} /></td>
                       <td className="table__actions">
                         <button
@@ -179,7 +193,7 @@ export default function AdminPage() {
                   ))}
                   {files.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="table__empty">Нет загруженных файлов</td>
+                      <td colSpan={7} className="table__empty">Нет загруженных файлов</td>
                     </tr>
                   )}
                 </tbody>

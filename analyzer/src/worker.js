@@ -1,16 +1,19 @@
 import OpenAI from 'openai';
 import { config } from './config.js';
 import * as analyses from './analyses.js';
-import { getObject } from './lib/storage.js';
 import { publishDelayed } from './lib/queue.js';
-import { extractContent, ScannedDocumentError, UnreadableDocumentError } from './extract.js';
-import { analyzeContract, NotConfiguredError } from './llm.js';
+import { ScannedDocumentError, UnreadableDocumentError } from './extract.js';
+import { NotConfiguredError } from './llm.js';
+import { runPipeline, UnknownPipelineError } from './pipelines.js';
 import { usageCost } from './pricing.js';
 
 // Сообщение для пользователя и признак временной ошибки
 function classify(err) {
   if (err instanceof NotConfiguredError) {
     return { message: 'Анализ временно недоступен: не настроен доступ к модели', transient: false };
+  }
+  if (err instanceof UnknownPipelineError) {
+    return { message: 'Выбранный тариф сейчас недоступен', transient: false };
   }
   if (err instanceof ScannedDocumentError) {
     return { message: 'В PDF нет текста (похоже на скан). Загрузите документ с текстовым слоем', transient: false };
@@ -47,9 +50,7 @@ export async function handle({ analysisId }, headers) {
   await analyses.update(analysisId, { status: 'processing', attempts: attempt, error: null });
 
   try {
-    const { original_name: name, mime_type: mime, storage_key: key } = analysis.file;
-    const content = await extractContent(await getObject(key), mime);
-    const { result, model, usage } = await analyzeContract(content, name);
+    const { result, model, usage } = await runPipeline(analysis.pipeline, analysis.file);
     const cost = await usageCost(usage);
 
     await analyses.update(analysisId, {

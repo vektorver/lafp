@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
   CalendarClock,
+  Check,
   FileLock2,
   Info,
   RefreshCw,
@@ -12,14 +13,10 @@ import {
 import FileDrop from '../components/FileDrop.jsx';
 import Topbar from '../components/Topbar.jsx';
 import { useChats } from '../context/ChatsContext.jsx';
+import { tariffsApi } from '../api/tariffs.js';
+import { formatPrice } from '../utils/format.js';
 
 const TOPICS = ['Агентский процент', 'Оспорить штраф клуба', 'Защитный период FIFA', 'Задержка зарплаты'];
-
-const PLANS = [
-  { title: 'Экспресс', text: 'Основные риски за 10 минут', price: '990 ₽' },
-  { title: 'Полный анализ', text: 'Детальный разбор всех условий', price: '2 490 ₽', badge: 'Популярный' },
-  { title: 'С консультацией', text: 'Анализ + 30 мин с юристом', price: '5 990 ₽' },
-];
 
 const SECTIONS = [
   { icon: CalendarClock, title: 'Срок и расторжение' },
@@ -32,20 +29,41 @@ export default function HomePage() {
   const navigate = useNavigate();
   const { upload: uploadChat } = useChats();
   const [text, setText] = useState('');
+  const [file, setFile] = useState(null);
+  const [tariffs, setTariffs] = useState(null);
+  const [tariffsError, setTariffsError] = useState('');
+  const [tariffId, setTariffId] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
 
-  async function upload(file) {
+  useEffect(() => {
+    tariffsApi
+      .list()
+      .then(({ tariffs }) => setTariffs(tariffs))
+      .catch((err) => setTariffsError(err.message));
+  }, []);
+
+  function selectFile(next) {
+    setFile(next);
+    setUploadError('');
+  }
+
+  async function send() {
     setUploading(true);
     setUploadError('');
     try {
-      const chat = await uploadChat(file);
+      const chat = await uploadChat(file, tariffId);
       navigate(`/chats/${chat.id}`);
     } catch (err) {
       setUploadError(err.message);
       setUploading(false);
     }
   }
+
+  const canSend = Boolean(file && tariffId) && !uploading;
+  let hint = 'PDF, DOCX до 25 МБ';
+  if (uploading) hint = 'Загрузка…';
+  else if (file && !tariffId) hint = 'Выберите тариф';
 
   return (
     <>
@@ -67,7 +85,13 @@ export default function HomePage() {
         </section>
 
         <section className="card composer">
-          <FileDrop onFile={upload} pending={uploading} error={uploadError} />
+          <FileDrop
+            file={file}
+            onFile={selectFile}
+            onClear={() => setFile(null)}
+            pending={uploading}
+            error={uploadError}
+          />
 
           <div className="divider composer__divider">или</div>
 
@@ -79,12 +103,14 @@ export default function HomePage() {
             onChange={(e) => setText(e.target.value)}
           />
           <div className="composer__bar">
-            <span className="composer__hint">PDF, DOCX до 25 МБ</span>
+            <span className="composer__hint">{hint}</span>
             <button
               type="button"
               className="composer__send"
               aria-label="Отправить"
-              disabled={!text.trim()}
+              title="Отправить"
+              disabled={!canSend}
+              onClick={send}
             >
               <ArrowUpRight size={18} />
             </button>
@@ -94,19 +120,30 @@ export default function HomePage() {
         <section className="pricing">
           <h2 className="section-title">Стоимость анализа</h2>
           <div className="card pricing__card">
-            {PLANS.map((p) => (
-              <div key={p.title} className="plan">
-                <div className="plan__info">
-                  <div className="plan__title">
-                    {p.title}
-                    {p.badge && <span className="badge">{p.badge}</span>}
+            {tariffsError && <div className="form__error">{tariffsError}</div>}
+            {tariffs?.length === 0 && <div className="pricing__empty">Нет доступных тарифов</div>}
+            {tariffs?.map((t) => {
+              const selected = t.id === tariffId;
+              return (
+                <div key={t.id} className={`plan ${selected ? 'is-selected' : ''}`}>
+                  <div className="plan__info">
+                    <div className="plan__title">{t.title}</div>
+                    {t.description && <div className="plan__text">{t.description}</div>}
                   </div>
-                  <div className="plan__text">{p.text}</div>
+                  <div className="plan__price">{formatPrice(t.price_rub)}</div>
+                  <button
+                    type="button"
+                    className={`btn btn--sm plan__btn ${selected ? 'btn--primary' : 'btn--ghost'}`}
+                    aria-pressed={selected}
+                    onClick={() => setTariffId(selected ? null : t.id)}
+                    disabled={uploading}
+                  >
+                    {selected && <Check size={14} />}
+                    {selected ? 'Выбрано' : 'Выбрать'}
+                  </button>
                 </div>
-                <div className="plan__price">{p.price}</div>
-                <button type="button" className="btn btn--ghost btn--sm">Выбрать</button>
-              </div>
-            ))}
+              );
+            })}
             <p className="pricing__note">Оплата после загрузки контракта. Возврат, если анализ не выполнен.</p>
           </div>
         </section>

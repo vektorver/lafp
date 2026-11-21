@@ -119,6 +119,10 @@
   font-size: 11px;
 }
 
+.message__tariff {
+  color: var(--text-muted);
+}
+
 .chat__empty {
   padding-top: 80px;
   color: var(--text-muted);
@@ -561,4 +565,56 @@
   text-align: right !important;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Тарифы в админке */
+.tariffs {
+  display: grid;
+  gap: 12px;
+}
+
+.tariffs__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tariffs__text {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.tariffs__code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg);
+  font-size: 12px;
+}
+
+.tariffs__actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tariff-form {
+  max-width: 440px;
+  gap: 14px;
+}
+
+.tariff-form__field {
+  display: grid;
+  gap: 6px;
+}
+
+.tariff-form__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tariff-form__hint {
+  color: var(--text-muted);
+  font-size: 12px;
 }

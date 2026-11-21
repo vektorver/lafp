@@ -7,7 +7,7 @@ import AnalysisCard from '../components/AnalysisCard.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import FileBadge from '../components/FileBadge.jsx';
 import Topbar from '../components/Topbar.jsx';
-import { formatDateTime } from '../utils/format.js';
+import { formatDateTime, formatPrice } from '../utils/format.js';
 
 const POLL_INTERVAL = 3000;
 
@@ -84,6 +84,11 @@ export default function ChatPage() {
                       <div className="message__status">
                         <CheckCircle2 size={13} />
                         Файл загружен
+                        {analysis?.tariff_title && (
+                          <span className="message__tariff">
+                            · {analysis.tariff_title}, {formatPrice(analysis.price_rub)}
+                          </span>
+                        )}
                       </div>
                     </div>
                     {analysis && <AnalysisCard analysis={analysis} onRetry={retryAnalysis} />}

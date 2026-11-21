@@ -1,17 +1,19 @@
 import { useRef, useState } from 'react';
-import { Paperclip } from 'lucide-react';
+import { Paperclip, X } from 'lucide-react';
+import FileBadge from './FileBadge.jsx';
 import { ACCEPTED_EXT, validateFile } from '../utils/format.js';
 
-export default function FileDrop({ onFile, pending, error }) {
+// Выбор файла; отправка — отдельной кнопкой
+export default function FileDrop({ file, onFile, onClear, pending, error }) {
   const inputRef = useRef(null);
   const [dragOver, setDragOver] = useState(false);
   const [localError, setLocalError] = useState('');
 
-  function handle(file) {
-    if (!file || pending) return;
-    const message = validateFile(file);
+  function handle(next) {
+    if (!next || pending) return;
+    const message = validateFile(next);
     setLocalError(message);
-    if (!message) onFile(file);
+    if (!message) onFile(next);
   }
 
   function onDrop(e) {
@@ -38,15 +40,31 @@ export default function FileDrop({ onFile, pending, error }) {
         Загрузите PDF или DOCX файл, и мы проведём полный анализ всех условий контракта
       </div>
 
-      <button
-        type="button"
-        className="btn btn--primary drop__btn"
-        onClick={() => inputRef.current?.click()}
-        disabled={pending}
-      >
-        <Paperclip size={16} />
-        {pending ? 'Загрузка…' : 'Прикрепите файл контракта'}
-      </button>
+      {file ? (
+        <div className="drop__file">
+          <FileBadge file={{ original_name: file.name, size: file.size }} />
+          <button
+            type="button"
+            className="icon-btn icon-btn--plain"
+            aria-label="Убрать файл"
+            title="Убрать файл"
+            onClick={onClear}
+            disabled={pending}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="btn btn--primary drop__btn"
+          onClick={() => inputRef.current?.click()}
+          disabled={pending}
+        >
+          <Paperclip size={16} />
+          Прикрепите файл контракта
+        </button>
+      )}
       <div className="drop__hint">PDF, DOCX · до 25 МБ</div>
 
       {(localError || error) && <div className="form__error drop__error">{localError || error}</div>}

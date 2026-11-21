@@ -3,11 +3,12 @@ import { Router } from 'express';
 import * as chats from '../services/chats.js';
 import * as files from '../services/files.js';
 import * as analyses from '../services/analyses.js';
+import * as tariffs from '../services/tariffs.js';
 import { storage } from '../lib/storage.js';
 import { fileExt, uploadSingle, uploadErrorMessage, verifyFile } from '../lib/upload.js';
 import { HttpError } from '../lib/http-error.js';
 import { wrap } from '../lib/wrap.js';
-import { uuidParam } from '../lib/params.js';
+import { isUuid, uuidParam } from '../lib/params.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -36,6 +37,11 @@ router.post('/', wrap(async (req, res) => {
   const file = await receiveFile(req, res);
   if (!file) throw new HttpError(400, 'Файл не выбран');
 
+  const { tariffId } = req.body;
+  if (!tariffId) throw new HttpError(400, 'Выберите тариф');
+  const tariff = isUuid(tariffId) ? await tariffs.find(tariffId) : null;
+  if (!tariff) throw new HttpError(400, 'Тариф недоступен, выберите другой');
+
   const mimeType = verifyFile(file);
   const name = file.originalname.slice(0, 255);
   const key = storage.newKey(fileExt(name));
@@ -57,7 +63,7 @@ router.post('/', wrap(async (req, res) => {
       size: file.size,
       storage_key: key,
     });
-    analysis = await analyses.create({ chatId: chat.id, fileId: record.id });
+    analysis = await analyses.create({ chatId: chat.id, fileId: record.id, tariff });
   } catch (err) {
     await storage.removeMany([key]);
     if (chat) await chats.removeById(chat.id).catch(() => {});
