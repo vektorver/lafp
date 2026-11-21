@@ -25,6 +25,10 @@ export RABBITMQ_PASSWORD=
 export LLM_API_KEY=
 export LLM_MODEL=deepseek-ai/DeepSeek-V4-Pro
 
+# RAG: коллекция Qdrant и размерность векторов эмбеддинг-модели
+export RAG_COLLECTION=documents
+export RAG_VECTOR_SIZE=1024
+
 # Администратор создаётся при старте backend
 export ADMIN_EMAIL=
 export ADMIN_PASSWORD=

@@ -100,6 +100,25 @@ services:
       queue:
         condition: service_healthy
 
+  vectors:
+    image: qdrant/qdrant:v1.20.0
+    restart: unless-stopped
+    mem_limit: 512m
+    volumes:
+      - vectors-data:/qdrant/storage
+
+  rag:
+    build: ./rag
+    restart: unless-stopped
+    mem_limit: 128m
+    environment:
+      PORT: 4100
+      QDRANT_URL: http://vectors:6333
+      RAG_COLLECTION: ${RAG_COLLECTION:-documents}
+      RAG_VECTOR_SIZE: ${RAG_VECTOR_SIZE:-1024}
+    depends_on:
+      - vectors
+
   backend:
     build: ./backend
     restart: unless-stopped
@@ -140,3 +159,4 @@ volumes:
   db-data:
   storage-data:
   queue-data:
+  vectors-data:

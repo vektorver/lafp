@@ -12,6 +12,8 @@
 | `storage`            | MinIO, хранилище загруженных файлов              |
 | `queue`              | RabbitMQ, очередь задач анализа                  |
 | `analyzer/`          | Анализ документов через Cloud.ru API             |
+| `vectors`            | Qdrant, векторное хранилище для RAG              |
+| `rag/`               | API поиска по Qdrant (внутренний)                |
 | `backend/`           | Node.js / Express, API для фронтенда             |
 | `frontend/`          | React + Vite, раздаётся через nginx              |
 
@@ -45,6 +47,21 @@ cp start.example.sh start.sh   # заполнить секреты
 Настройки в `start.sh`: `LLM_API_KEY` (обязательно; сервисный аккаунт Cloud.ru → API-ключ), `LLM_MODEL`. Необязательно: `LLM_BASE_URL`, в docker-compose не пробрасываются `LLM_MAX_TOKENS`, `LLM_TIMEOUT_MS` (значения по умолчанию в `analyzer/src/config.js`). Доступные модели: `GET https://foundation-models.api.cloud.ru/v1/models`.
 
 Для каждого анализа сохраняются токены и стоимость в рублях. Цена берётся из каталога моделей Cloud.ru (`/v1/models`) на момент анализа. Сводка — во вкладке «Расход» админ-панели.
+
+## RAG
+
+Заготовка: `rag` хранит векторы в коллекции Qdrant (`RAG_COLLECTION`, размерность `RAG_VECTOR_SIZE`, косинусная метрика) и ищет по ним. Наружу не открыт, остальные сервисы его пока не используют. Эмбеддинги передаются готовыми.
+
+Внутренний API (`http://rag:4100`):
+
+| Метод | Путь             | Тело                                                        |
+|-------|------------------|-------------------------------------------------------------|
+| GET   | `/health`        | — ; состояние коллекции и число точек                       |
+| PUT   | `/points`        | `{ points: [{ id, vector, payload }] }`; id — UUID или число |
+| POST  | `/search`        | `{ vector, limit?, filter?, scoreThreshold? }`              |
+| POST  | `/points/delete` | `{ ids }` или `{ filter }`                                  |
+
+`filter` — фильтр Qdrant по payload, например `{ "must": [{ "key": "chat_id", "match": { "value": "..." } }] }`.
 
 ## Деплой
 
