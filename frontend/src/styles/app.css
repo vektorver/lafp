@@ -19,7 +19,7 @@
 }
 
 .btn--danger:not(:disabled):hover {
-  background: #b13030;
+  background: var(--danger-dark);
 }
 
 .icon-btn--danger {
@@ -29,7 +29,7 @@
 }
 
 .icon-btn--danger:hover {
-  background: #fdeeee;
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
@@ -42,7 +42,7 @@
   padding: 8px 12px 8px 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: #fafbfb;
+  background: var(--surface-2);
 }
 
 .file-badge__icon {
@@ -244,7 +244,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(17, 24, 39, 0.4);
+  background: var(--overlay);
 }
 
 .dialog {
@@ -370,7 +370,7 @@
   gap: 10px 16px;
   padding: 12px 14px;
   border-radius: var(--radius);
-  background: #fafbfb;
+  background: var(--surface-2);
   border: 1px solid var(--border);
 }
 
@@ -427,17 +427,17 @@
 
 .risk--high {
   border-color: var(--danger);
-  background: #fdf1f1;
+  background: var(--danger-soft);
 }
 
 .risk--medium {
-  border-color: #d98a1f;
-  background: #fdf6ec;
+  border-color: var(--warn);
+  background: var(--warn-soft);
 }
 
 .risk--low {
-  border-color: #9aa3ad;
-  background: #f5f6f7;
+  border-color: var(--neutral);
+  background: var(--bg);
 }
 
 .risk__head {
@@ -462,7 +462,7 @@
 }
 
 .risk--medium .risk__level {
-  color: #a8650c;
+  color: var(--warn-text);
 }
 
 .risk--low .risk__level {

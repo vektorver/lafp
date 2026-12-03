@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 import * as users from '../services/users.js';
 import { signUserToken } from '../lib/token.js';
+import { DUMMY_HASH, checkPassword, hashPassword, validatePassword } from '../lib/password.js';
 import { HttpError } from '../lib/http-error.js';
 import { wrap } from '../lib/wrap.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -10,9 +10,6 @@ import { requireAuth } from '../middleware/auth.js';
 const router = Router();
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const BCRYPT_ROUNDS = 12;
-// Фиктивный хэш: одинаковое время ответа для несуществующих email
-const DUMMY_HASH = bcrypt.hashSync('dummy-password', BCRYPT_ROUNDS);
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -30,12 +27,7 @@ function validateCredentials(email, password) {
   if (!EMAIL_RE.test(email) || email.length > 254) {
     throw new HttpError(400, 'Некорректный email');
   }
-  if (typeof password !== 'string' || password.length < 8) {
-    throw new HttpError(400, 'Пароль должен содержать минимум 8 символов');
-  }
-  if (Buffer.byteLength(password) > 72) {
-    throw new HttpError(400, 'Пароль слишком длинный');
-  }
+  validatePassword(password);
 }
 
 function authResponse(user) {
@@ -50,7 +42,7 @@ router.post('/register', limiter, wrap(async (req, res) => {
   if (!name || name.length > 100) throw new HttpError(400, 'Укажите имя');
   validateCredentials(email, password);
 
-  const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+  const passwordHash = await hashPassword(password);
   const user = await users.create({ name, email, passwordHash });
 
   res.status(201).json(authResponse(user));
@@ -65,7 +57,7 @@ router.post('/login', limiter, wrap(async (req, res) => {
   }
 
   const user = await users.findByEmail(email);
-  const ok = await bcrypt.compare(password, user?.password_hash || DUMMY_HASH);
+  const ok = await checkPassword(password, user?.password_hash || DUMMY_HASH);
   if (!user || !ok) throw new HttpError(401, 'Неверный email или пароль');
 
   res.json(authResponse(user));
@@ -74,7 +66,7 @@ router.post('/login', limiter, wrap(async (req, res) => {
 router.get('/me', requireAuth, wrap(async (req, res) => {
   const user = await users.findById(req.userId);
   if (!user) throw new HttpError(401, 'Пользователь не найден');
-  res.json({ user });
+  res.json({ user: users.toPublic(user) });
 }));
 
 export default router;

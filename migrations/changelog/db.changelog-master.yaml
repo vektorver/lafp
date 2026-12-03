@@ -20,6 +20,9 @@ databaseChangeLog:
   - include:
       file: changes/007-tariffs.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/008-user-avatar.sql
+      relativeToChangelogFile: true
 
   # Выполняются при каждом запуске
   - include:

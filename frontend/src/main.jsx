@@ -8,6 +8,9 @@ import '@fontsource/inter/700.css';
 import './styles/base.css';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { initTheme } from './utils/theme.js';
+
+initTheme();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

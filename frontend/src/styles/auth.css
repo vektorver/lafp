@@ -44,7 +44,7 @@
   display: grid;
   place-items: center;
   padding: 40px 24px;
-  background: #fafafa;
+  background: var(--surface-2);
 }
 
 /* Преимущества */

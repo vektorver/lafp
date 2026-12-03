@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import { hashPassword } from './password.js';
 import { config } from '../config.js';
 import * as users from '../services/users.js';
 import { retry } from './retry.js';
@@ -13,7 +13,7 @@ export async function seedAdmin() {
     if (existing) {
       if (existing.role !== 'admin') await users.setRole(existing.id, 'admin');
     } else if (password) {
-      const passwordHash = await bcrypt.hash(password, 12);
+      const passwordHash = await hashPassword(password);
       await users.create({ name, email, passwordHash, role: 'admin' });
     } else {
       console.warn('ADMIN_PASSWORD not set, admin not created');

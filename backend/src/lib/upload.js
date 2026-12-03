@@ -45,3 +45,21 @@ export function uploadErrorMessage(err) {
   }
   return null;
 }
+
+export const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
+
+const IMAGES = [
+  { mime: 'image/png', ext: '.png', test: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
+  { mime: 'image/jpeg', ext: '.jpg', test: (b) => b.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) },
+  { mime: 'image/webp', ext: '.webp', test: (b) => b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' },
+];
+
+export const uploadAvatar = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_AVATAR_SIZE, files: 1 },
+}).single('avatar');
+
+// Тип изображения по сигнатуре или null
+export function imageType(buffer) {
+  return IMAGES.find((t) => t.test(buffer)) || null;
+}

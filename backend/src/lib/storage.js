@@ -26,6 +26,14 @@ export const storage = {
     await client.putObject(bucket, key, buffer, buffer.length, { 'Content-Type': contentType });
   },
 
+  async get(key) {
+    const [stat, stream] = await Promise.all([
+      client.statObject(bucket, key),
+      client.getObject(bucket, key),
+    ]);
+    return { stream, size: stat.size, contentType: stat.metaData['content-type'] };
+  },
+
   async remove(key) {
     await client.removeObject(bucket, key);
   },

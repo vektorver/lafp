@@ -116,6 +116,11 @@ Changelog лежит в `migrations/changelog`. Новые изменения д
 | POST   | `/api/auth/register`   | Регистрация                                          |
 | POST   | `/api/auth/login`      | Вход                                                 |
 | GET    | `/api/auth/me`         | Текущий профиль                                      |
+| PATCH  | `/api/profile`         | Смена имени                                          |
+| POST   | `/api/profile/password`| Смена пароля: `currentPassword`, `newPassword`       |
+| PUT    | `/api/profile/avatar`  | Фото профиля (multipart, поле `avatar`, до 2 МБ)     |
+| DELETE | `/api/profile/avatar`  | Удаление фото профиля                                |
+| GET    | `/api/avatars/:name`   | Файл фото профиля (без авторизации)                  |
 | GET    | `/api/chats`           | Чаты пользователя                                    |
 | POST   | `/api/chats`           | Загрузка файла, создаёт чат (multipart, поле `file`) |
 | GET    | `/api/chats/:id`       | Чат                                                  |

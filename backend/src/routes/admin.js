@@ -25,8 +25,9 @@ router.delete('/users/:id', wrap(async (req, res) => {
     throw new HttpError(400, 'Нельзя удалить собственную учётную запись');
   }
   const keys = await files.storageKeys(`user_id=eq.${req.params.id}`);
-  if (!(await users.remove(req.params.id))) throw new HttpError(404, 'Пользователь не найден');
-  await storage.removeMany(keys);
+  const removed = await users.remove(req.params.id);
+  if (!removed) throw new HttpError(404, 'Пользователь не найден');
+  await storage.removeMany(removed.avatar_key ? [...keys, removed.avatar_key] : keys);
   res.status(204).end();
 }));
 
